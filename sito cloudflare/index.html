@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battesimo di Tommaso</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Importazione dei nuovi font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: Madefor, Helvetica Neue, Helvetica, Arial, meiryo, ヒラギノ角ゴ pro w3, hiragino kaku gothic pro, sans-serif;
+            background-color: #FFF8F0;
+            color: #4A3F35;
+        }
+        h1, h2, h3 {
+            font-weight: 700;
+        }
+
+        .font-tommaso {
+            font-family: 'Patrick Hand', cursive;
+            font-weight: 400;
+        }
+        
+        .parallax-bg {
+            background-image: url('https://i.imgur.com/Voo6IzH.jpg');
+            background-attachment: fixed;
+            background-position: 65% 20%;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(2px) brightness(0.9);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            background-color: transparent;
+        }
+
+        .hero-overlay {
+            background-color: rgba(255, 248, 240, 0.4);
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #D97706;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .btn-primary {
+            background-color: #C76526;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary:hover {
+            background-color: #A9501B;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .fade-in-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-element.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .location-link {
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+        .location-link:hover {
+            color: #C76526;
+        }
+
+        .animation-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .photo-icon {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: float-up linear infinite;
+            opacity: 0;
+        }
+        @keyframes float-up {
+            0% { transform: translateY(110vh) rotate(-20deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(20deg); opacity: 0; }
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #C76526;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Stili per il Widget di Cristoforo */
+        #cristoforo-widget {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+        }
+        #cristoforo-icon {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background-color: #C76526;
+            background-image: url('https://i.imgur.com/DCKqMKT.png');
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            border: 3px solid white;
+        }
+        #cristoforo-icon:hover {
+            transform: scale(1.1);
+        }
+        #cristoforo-popup {
+            position: absolute;
+            bottom: 110px;
+            right: 0;
+            width: 300px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            padding: 20px;
+            transition: opacity 0.3s, transform 0.3s;
+            transform-origin: bottom right;
+        }
+        #cristoforo-popup.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        /* Stili per il collage Polaroid */
+        .polaroid-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 4rem;
+        }
+        .polaroid {
+            background: white;
+            padding: 1rem;
+            padding-bottom: 2.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            width: clamp(200px, 30%, 250px);
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 10;
+        }
+        .polaroid img {
+            width: 100%;
+            height: auto;
+        }
+        .polaroid:nth-child(1) {
+            transform: rotate(-8deg);
+        }
+        .polaroid:nth-child(2) {
+            transform: rotate(5deg) translateY(-20px);
+        }
+        .polaroid:nth-child(3) {
+            transform: rotate(10deg);
+        }
+        
+        /* Animazione per il pop-up di successo */
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .success-popup-animate {
+            animation: bounce-in 0.5s ease-out forwards;
+        }
+
+    </style>
+</head>
+<body class="text-stone-800">
+    
+    <div class="parallax-bg"></div>
+    <div class="animation-container" id="animation-container"></div>
+    
+    <div class="content-wrapper">
+        <div id="confirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+            <div id="modal-content" class="bg-white p-8 rounded-lg shadow-xl text-center w-11/12 max-w-md">
+                <i data-lucide="check-circle" class="mx-auto h-16 w-16 text-green-500 mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">Conferma Inviata!</h2>
+                <p id="modalMessage" class="text-gray-600 mb-6"></p>
+                <button onclick="closeModal()" class="btn-primary w-full">Fantastico!</button>
+            </div>
+        </div>
+
+        <nav class="fixed top-0 left-0 right-0 bg-orange-50 bg-opacity-80 shadow-md z-40 backdrop-blur-sm transition-all duration-300">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="flex justify-between items-center h-16">
+                    <a href="#" class="text-xl text-stone-900 font-tommaso">il battesimo di Tommaso</a>
+                    <div class="hidden md:flex items-center space-x-10">
+                        <a href="#dettagli" class="nav-link text-stone-700 hover:text-stone-900 font-semibold">Il Giorno</a>
+                        <a href="#rsvp" class="btn-primary !px-6 !py-2 !rounded-md">Partecipa</a>
+                    </div>
+                    <div class="md:hidden">
+                        <a href="#rsvp" class="btn-primary !px-4 !py-2 !text-sm">Partecipa</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <header class="h-screen min-h-[600px] w-full flex items-center justify-center">
+            <div class="hero-overlay w-full h-full flex items-center justify-center">
+                <div class="text-center text-stone-900 bg-white bg-opacity-30 p-8 rounded-lg shadow-xl">
+                    <h3 class="text-2xl">Il Battesimo di</h3>
+                    <h1 class="text-6xl sm:text-8xl my-4 font-tommaso">Tommaso</h1>
+                    <p class="text-xl font-semibold">4 Ottobre 2025</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="bg-orange-50/70 backdrop-blur-sm">
+            <div class="max-w-4xl mx-auto p-6 sm:p-10 space-y-24">
+
+                <section id="dettagli" class="pt-20 -mt-20">
+                    <div class="text-center fade-in-element">
+                        <h2 class="text-4xl">L'ordine del giorno (del festeggiato)</h2>
+                        <div class="w-24 h-1 bg-orange-500 mx-auto mt-4 rounded-full"></div>
+                        <p class="max-w-2xl mx-auto mt-6 text-lg text-stone-700">
+                            Tommaso ha organizzato la giornata. Siete pregati di seguire le sue direttive e di portare tanti sorrisi (e magari un regalino).
+                        </p>
+                    </div>
+                    <div class="mt-16 grid md:grid-cols-2 gap-12 text-center">
+                        <div class="fade-in-element">
+                            <i data-lucide="church" class="mx-auto h-12 w-12 text-orange-600"></i>
+                            <h3 class="text-3xl mt-4">La Cerimonia</h3>
+                            <p class="mt-4 font-semibold text-lg">Sabato 4 Ottobre 2025, ore 12:00</p>
+                            <a href="https://maps.app.goo.gl/D1qUiBeQoNVx1G6g6" target="_blank" class="mt-2 text-stone-600 location-link">
+                                Chiesa San Edith Stein<br>Clicca per le indicazioni
+                            </a>
+                        </div>
+                        <div class="fade-in-element">
+                            <i data-lucide="party-popper" class="mx-auto h-12 w-12 text-orange-600"></i>
+                            <h3 class="text-3xl mt-4">Il Ricevimento</h3>
+                            <p class="mt-4 font-semibold text-lg">A seguire</p>
+                            <a href="https://maps.app.goo.gl/22VMe5ifEPpeevau7" target="_blank" class="mt-4 text-stone-600 location-link">
+                                Ristorante La Mandria<br>Clicca per le indicazioni
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="fade-in-element">
+                    <div class="polaroid-container">
+                        <div class="polaroid">
+                            <img src="https://i.imgur.com/Kim8Icp.jpg" alt="Foto di Tommaso 1">
+                        </div>
+                        <div class="polaroid">
+                            <img src="https://i.imgur.com/ihEedp8.jpg" alt="Foto di Tommaso 2">
+                        </div>
+                        <div class="polaroid">
+                            <img src="https://i.imgur.com/G5N0sYF.jpg" alt="Foto di Tommaso 3">
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="rsvp" class="pt-20 -mt-20">
+                    <div class="bg-white p-8 sm:p-12 rounded-lg shadow-xl fade-in-element">
+                        <div class="text-center">
+                            <h2 class="text-4xl">Conferma la tua presenza!</h2>
+                            <p class="mt-4 text-stone-600">Rispondi gentilmente entro il 15 Settembre 2025, altrimenti Cristoforo potrebbe arrabbiarsi.</p>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSebyn20iTZnxfLQ_kXBVZB1EahNybZt6HSf8gdO-KN7fKGKBA/viewform?embedded=true" width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0">Caricamento…</iframe>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="text-center py-12 text-stone-600 mt-16">
+                <p class="text-xl">Con affetto, Mamma e Papà</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- WIDGET DI CRISTOFORO -->
+    <div id="cristoforo-widget">
+        <div id="cristoforo-icon"></div>
+        <div id="cristoforo-popup" class="hidden">
+            <button id="close-cristoforo" class="absolute top-2 right-3 text-gray-400 hover:text-gray-700">&times;</button>
+            <h3 class="text-center font-bold mb-1">Non sai cosa regalare a Tommy?</h3>
+            <p class="text-center text-sm text-gray-500 mb-4">Chiedi pure a Cristoforo!</p>
+            <div class="flex flex-col gap-3">
+                <button id="askCristoforoGift" class="btn-primary !text-xs !py-2 !px-2">Chiedi a Cristoforo un consiglio per un regalo</button>
+                <button id="askCristoforoGreeting" class="btn-primary !text-xs !py-2 !px-2">Consulta Cristoforo per un messaggio di auguri</button>
+            </div>
+            <div id="cristoforoResult" class="hidden mt-4 text-left bg-stone-100/60 p-3 rounded-lg shadow-inner text-sm relative"></div>
+        </div>
+    </div>
+    
+    <script>
+        lucide.createIcons();
+
+        function showConfirmationModal() {
+            const nomeInput = document.getElementById('nome');
+            const nome = nomeInput ? nomeInput.value : "tu";
+            const modalMessage = document.getElementById('modalMessage');
+            const modalContent = document.getElementById('modal-content');
+            const form = document.getElementById('rsvp-form');
+            const formData = new FormData(form);
+            const radioSi = document.getElementById('radio-si');
+            const presenceFieldName = radioSi ? radioSi.getAttribute('name') : '';
+            const userResponse = presenceFieldName ? formData.get(presenceFieldName) : null;
+
+            if (userResponse && userResponse.toLowerCase() === 'sì') {
+                modalMessage.textContent = `Grazie, ${nome}! La tua presenza è stata confermata. Non vediamo l'ora di festeggiare con te.`;
+            } else {
+                modalMessage.textContent = `Grazie per averci fatto sapere, ${nome}. Ci dispiace che non potrai esserci.`;
+            }
+            const modal = document.getElementById('confirmationModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalContent.classList.add('success-popup-animate');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmationModal');
+            const modalContent = document.getElementById('modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalContent.classList.remove('success-popup-animate');
+        }
+        
+        async function callGemini(prompt, resultDiv) {
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = '<div class="flex items-center justify-center gap-2"><div class="loader !w-5 !h-5 !border-t-orange-600"></div><p class="text-center text-xs">Cristoforo il Cobra sta borbottando dalla stanchezza...</p></div>';
+            
+            // Chiamata alla funzione di Cloudflare
+            const apiUrl = '/api/gemini-proxy';
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                
+                if (result && result.text) {
+                    resultDiv.innerHTML = `
+                        <p class="text-gray-800">${result.text}</p>
+                        <button onclick="copyToClipboard(this)" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 transition-colors">
+                             <i data-lucide="copy" class="h-3 w-3"></i>
+                        </button>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="text-gray-500">La cassa si è bloccata. Riprova.</p>`;
+                }
+            } catch (error) {
+                console.error("Errore chiamata Gemini API:", error);
+                resultDiv.innerHTML = `<p class="text-gray-500">La cassa si è bloccata. Riprova.</p>`;
+            } finally {
+                lucide.createIcons();
+            }
+        }
+        
+        function copyToClipboard(button) {
+            const textToCopy = button.parentElement.querySelector('p').innerText;
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                button.innerHTML = '<i data-lucide="check" class="h-3 w-3 text-green-600"></i>';
+                lucide.createIcons();
+                setTimeout(() => {
+                    button.innerHTML = '<i data-lucide="copy" class="h-3 w-3"></i>';
+                    lucide.createIcons();
+                }, 2000);
+            } catch (err) {
+                console.error('Errore nel copiare il testo (fallback):', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // LOGICA CRISTOFORO
+            const giftButton = document.getElementById('askCristoforoGift');
+            const greetingButton = document.getElementById('askCristoforoGreeting');
+            const cristoforoResultDiv = document.getElementById('cristoforoResult');
+            const cristoforoIcon = document.getElementById('cristoforo-icon');
+            const cristoforoPopup = document.getElementById('cristoforo-popup');
+            const closeCristoforoButton = document.getElementById('close-cristoforo');
+
+            cristoforoIcon.addEventListener('click', () => cristoforoPopup.classList.toggle('hidden'));
+            closeCristoforoButton.addEventListener('click', () => cristoforoPopup.classList.add('hidden'));
+
+            giftButton.addEventListener('click', async () => {
+                const prompt = "Agisci come Cristoforo 'Il Cobra', un dipendente un po' stanco e scontento di un supermercato. Sei innamorato segretamente della macellaia e questo è l'unico barlume di gioia. Ti hanno chiesto un'idea regalo per un battesimo e sei troppo impegnato. Rispondi con una frase seccata e pratica, proponendo qualcosa che potresti trovare all'MD. Evita parolacce. Non includere 'Idea regalo:' o simili."
+                await callGemini(prompt, cristoforoResultDiv);
+            });
+            
+            greetingButton.addEventListener('click', async () => {
+                const prompt = "Agisci come Cristoforo 'Il Cobra', un dipendente stanco e scontento del supermercato. La tua unica consolazione è la macellaia. Ti hanno chiesto un augurio per un battesimo. Rispondi in modo distaccato, come se stessi leggendo un'etichetta. Non superare le 25 parole. Fai un riferimento velato alla macelleria. Evita parolacce."
+                await callGemini(prompt, cristoforoResultDiv);
+            });
+            
+            // LOGICA ANIMAZIONI
+            const animatedElements = document.querySelectorAll('.fade-in-element');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+            animatedElements.forEach(element => observer.observe(element));
+            const animationContainer = document.getElementById('animation-container');
+            const floatingPhotos = [
+                'https://i.imgur.com/Aod8y6G.png',
+                'https://i.imgur.com/gbxFBOB.png',
+                'https://i.imgur.com/8HDtwBE.png'
+            ];
+            const photosToCreate = 15;
+            for (let i = 0; i < photosToCreate; i++) {
+                const photoIcon = document.createElement('div');
+                photoIcon.className = 'photo-icon';
+                const randomPhoto = floatingPhotos[Math.floor(Math.random() * floatingPhotos.length)];
+                photoIcon.style.backgroundImage = `url("${randomPhoto}")`;
+                photoIcon.style.left = `${Math.random() * 100}vw`;
+                photoIcon.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                photoIcon.style.animationDelay = `${Math.random() * 15}s`;
+                const size = Math.random() * 25 + 20;
+                photoIcon.style.width = `${size}px`;
+                photoIcon.style.height = `${size}px`;
+                animationContainer.appendChild(photoIcon);
+            }
+        });
+    </script>
+</body>
+</html>
